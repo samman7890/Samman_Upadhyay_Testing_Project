@@ -1,0 +1,115 @@
+
+#******************** Settings ************************
+
+*** Settings ***
+Documentation: Issue Test scenario covering CRUD Operations (Create, Read, Update, Delete)
+Pre Condition: User must be logged in and an existing project must already be created.
+Post Condition: Issue is created, updated, closed, or validation error is displayed depending on the test.
+Tags: IssuePage, CRUD, FunctionalTest, Positive, Negative
+
+
+#******************* Common Variables ********************
+
+*** Variables ***
+IssueUrl = https://gitlab.com/<your_project_path>/-/issues/new
+issue_title = "Bug in UI layout"
+issue_description = "The layout breaks at 1024px width."
+updated_issue_title = "Updated Bug in UI layout"
+updated_issue_description = "Updated issue details: bug persists on Firefox browser."
+empty_title = ""
+
+
+#******************** Test Cases *************************
+
+*** Test Case: IP-001 Create New Issue ***
+Objective: Validate that a user can successfully create a new issue.
+
+Steps:
+    1. Navigate to ${IssueUrl}
+    2. Enter ${issue_title} into the Issue Title field
+    3. Enter ${issue_description} into the description field
+    4. Click "Submit Issue"
+
+Expected Result:
+    - A new issue is created
+    - User is redirected to the Issue Details page
+
+Assertions:
+    - Title displayed matches ${issue_title}
+    - Issue ID is generated (e.g., #1, #2)
+    - Description is visible
+
+
+
+*** Test Case: IP-002 Edit Issue ***
+Objective: Validate that a user can update issue details.
+
+Steps:
+    1. Open an existing issue
+    2. Click “Edit”
+    3. Change issue title to ${updated_issue_title}
+    4. Change description to ${updated_issue_description}
+    5. Click Save Changes
+
+Expected Result:
+    - Issue details update successfully
+
+Assertions:
+    - Updated issue title matches ${updated_issue_title}
+    - Updated issue description matches ${updated_issue_description}
+
+
+
+*** Test Case: IP-003 Create Issue Using Existing (Updated) Title ***
+Objective: Validate that a user cannot create another issue with the same updated name (if GitLab blocks duplicates).
+
+Steps:
+    1. Navigate to ${IssueUrl}
+    2. Enter ${updated_issue_title} (same as existing issue)
+    3. Enter ${issue_description}
+    4. Click "Submit Issue"
+
+Expected Result:
+    - The system either:
+        a) Prevents duplicates with an error message (if applicable), OR
+        b) Allows it but creates Issue #2 with same title
+
+Assertions:
+    - Check for validation message OR verify Issue #2 was created
+
+
+
+*** Test Case: IP-004 Delete Issue ***
+Objective: Validate that the user can delete an issue.
+
+Steps:
+    1. Open the existing issue
+    2. Click “Delete Issue” (or "Move to trash" depending on GitLab UI)
+    3. Confirm the deletion
+
+Expected Result:
+    - Issue is deleted
+    - Issue no longer appears in the Issue list
+
+Assertions:
+    - Issue does not show in Open or Closed issues list
+    - Confirmation message is visible
+
+
+
+*** Test Case: IP-005 Create Issue Without Title (Negative Test) ***
+Objective: Validate that an issue cannot be created without a mandatory title.
+
+Steps:
+    1. Navigate to ${IssueUrl}
+    2. Leave Issue Title blank
+    3. Enter description
+    4. Click “Submit Issue”
+
+Expected Result:
+    - Validation error: "Title can't be blank"
+
+Assertions:
+    - Error message is displayed
+    - Issue is NOT created
+

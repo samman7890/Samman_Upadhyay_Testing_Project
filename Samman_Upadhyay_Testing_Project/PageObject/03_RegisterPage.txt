@@ -1,0 +1,73 @@
+******************** Settings ********************
+
+*** Settings ***
+Documentation: User Registration test scenarios covering valid and invalid inputs with verification.
+Pre Condition: User is on GitLab registration page.
+Post Condition: User should see success message or validation errors depending on input.
+Tags: RegisterPage, SmokeTest, Positive, Negative
+
+******************** Common Variables ********************
+
+*** Variables ***
+LoginUrl = https://gitlab.com/users/sign_up
+username = "testuser01"
+email = "testuser01@example.com"
+password = "TestPass123!"
+weak_password = "123"
+existing_email = "already_registered@example.com"
+
+******************** Test Cases ********************
+
+*** Test Case: RP-001 Valid User Registration ***
+Objective: Verify that a valid user can register successfully.
+
+Steps:
+    1. Navigate to ${LoginUrl}
+    2. Enter ${username} in the username field
+    3. Enter ${email} in the email field
+    4. Enter ${password} in the password field
+    5. Accept terms and conditions
+    6. Click the Register button
+
+Expected Result:
+    - Registration success message is displayed
+    - User is redirected to onboarding/login page
+
+Assertions:
+    - Page URL contains "/users/"
+    - Success message is visible
+
+
+*** Test Case: RP-002 Duplicate Email Registration ***
+Objective: Verify user cannot register using an already registered email.
+
+Steps:
+    1. Navigate to ${LoginUrl}
+    2. Enter a new username
+    3. Enter ${existing_email}
+    4. Enter ${password}
+    5. Click Register
+
+Expected Result:
+    - Error displayed: "Email has already been taken."
+
+Assertions:
+    - Error banner is visible
+
+
+*** Test Case: RP-003 Weak Password Validation ***
+Objective: Verify weak passwords are rejected.
+
+Steps:
+    1. Navigate to ${LoginUrl}
+    2. Enter ${username}
+    3. Enter ${email}
+    4. Enter ${weak_password}
+    5. Click Register
+
+Expected Result:
+    - Error displayed: "Password is too short."
+
+Assertions:
+    - Validation message is visible
+

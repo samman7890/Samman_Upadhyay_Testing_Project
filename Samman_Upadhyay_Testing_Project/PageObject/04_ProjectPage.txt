@@ -1,0 +1,114 @@
+
+#******************** Settings ************************
+
+*** Settings ***
+Documentation: Project creation and management test scenarios validating CRUD operations (Create, Read, Update, Delete).
+Pre Condition: User is logged in and on GitLab's project creation page.
+Post Condition: Project is created, updated, or appropriate validation errors appear.
+Tags: ProjectPage, CRUD, SmokeTest, FunctionalTest
+
+
+#******************* Common Variables ********************
+
+*** Variables ***
+ProjectCreationUrl = https://gitlab.com/projects/new
+project_name = "AutomationTest01"
+updated_project_name = "UpdatedAutomationProject"
+duplicate_project_name = "AutomationTest01"
+empty_project_name = ""
+
+
+#******************** Test Cases *************************
+
+*** Test Case: PP-001 Create Blank Project ***
+Objective: Validate that the user can create a blank project successfully.
+
+Steps:
+    1. Navigate to ${ProjectCreationUrl}
+    2. Select "Create blank project"
+    3. Enter ${project_name} into the Project Name field
+    4. Set project visibility to Private
+    5. Click "Create Project"
+
+Expected Result:
+    - A new project is created successfully
+    - Success message is displayed: "Project 'AutomationTest01' was successfully created."
+    - User is redirected to the project dashboard
+
+Assertions:
+    - Page URL contains "/automationtest01"
+    - Success message is visible
+    - Project name displays correctly in header
+
+
+*** Test Case: PP-002 Create Project From Template ***
+Objective: Validate that user can create a project using GitLab’s template options.
+
+Steps:
+    1. Navigate to ${ProjectCreationUrl}
+    2. Select "Create from template"
+    3. Choose any available template (e.g., Ruby, Node.js)
+    4. Enter ${project_name}
+    5. Click "Create Project"
+
+Expected Result:
+    - Template project is created
+    - User is redirected to project dashboard with template files loaded
+
+Assertions:
+    - Repository contains template files
+    - Header displays the project name
+
+
+*** Test Case: PP-003 Update Project Name ***
+Objective: Validate that the user can update the project name.
+
+Steps:
+    1. Open the existing project "${project_name}"
+    2. Navigate to Project Settings → General
+    3. Edit the Project Name field to ${updated_project_name}
+    4. Click Save Changes
+
+Expected Result:
+    - Project name updates successfully
+    - Confirmation message is displayed
+
+Assertions:
+    - Header displays ${updated_project_name}
+    - Success message is visible
+
+
+*** Test Case: PP-004 Delete Project ***
+Objective: Validate the project can be deleted successfully.
+
+Steps:
+    1. Open the project "${updated_project_name}"
+    2. Navigate to Settings → General
+    3. Scroll to Advanced section
+    4. Click "Delete Project"
+    5. Confirm deletion by entering project name
+
+Expected Result:
+    - Project is permanently removed
+    - User is redirected to the dashboard
+
+Assertions:
+    - User no longer sees the project in the Projects list
+
+
+*** Test Case: PP-005 Duplicate Project Name (Negative Test) ***
+Objective: Validate that user cannot create two projects using the same name.
+
+Steps:
+    1. Navigate to ${ProjectCreationUrl}
+    2. Select "Create blank project"
+    3. Enter ${duplicate_project_name} (already used)
+    4. Click "Create Project"
+
+Expected Result:
+    - Error message is displayed: "Project name already exists."
+
+Assertions:
+    - Error banner is visible
+    - Project is NOT created
+
